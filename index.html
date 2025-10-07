@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program Wydawania Reszty - Algorytm Dynamicznego Programowania</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Background decorative elements -->
+        <div class="bg-decoration">
+            <div class="circuit-pattern"></div>
+            <div class="coin-icon coin-1"></div>
+            <div class="coin-icon coin-2"></div>
+            <div class="coin-icon coin-3"></div>
+            <div class="code-symbol code-1">{}</div>
+            <div class="code-symbol code-2">[]</div>
+            <div class="code-symbol code-3">for</div>
+            <div class="algorithm-symbol">∆</div>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active" data-slide="0">
+            <div class="slide-content">
+                <h1 class="slide-title">Program Wydawania Reszty</h1>
+                <h2 class="slide-subtitle">Algorytm Dynamicznego Programowania</h2>
+                <div class="title-description">
+                    <p>Implementacja w C++ rozwiązania problemu wydawania minimalnej liczby monet</p>
+                </div>
+                <div class="decorative-coins">
+                    <span class="coin-display">1gr</span>
+                    <span class="coin-display">2gr</span>
+                    <span class="coin-display">5gr</span>
+                    <span class="coin-display">10gr</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Problem Description -->
+        <div class="slide" data-slide="1">
+            <div class="slide-content">
+                <h2 class="slide-title">Opis Problemu</h2>
+                <div class="content-box">
+                    <p>Problem wydawania reszty polega na znalezieniu <strong>minimalnej liczby monet</strong> potrzebnych do wydania określonej kwoty.</p>
+                    <div class="problem-illustration">
+                        <div class="problem-example">
+                            <h4>Przykład:</h4>
+                            <p>Kwota: <span class="highlight">4 gr</span></p>
+                            <p>Dostępne nominały: <span class="nominals">1gr, 2gr, 5gr, 10gr</span></p>
+                            <p>Rozwiązanie: <span class="solution">2 × 2gr = 4gr (2 monety)</span></p>
+                        </div>
+                    </div>
+                    <div class="algorithm-hint">
+                        <span class="icon">💡</span>
+                        <p>Cel: zminimalizować całkowitą liczbę użytych monet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Algorithm -->
+        <div class="slide" data-slide="2">
+            <div class="slide-content">
+                <h2 class="slide-title">Algorytm</h2>
+                <div class="content-box">
+                    <p>Program wykorzystuje <strong>algorytm programowania dynamicznego</strong>:</p>
+                    <div class="algorithm-steps">
+                        <div class="step">
+                            <span class="step-number">1</span>
+                            <div class="step-content">
+                                <strong>IleM[i]</strong> - minimalna liczba monet dla kwoty i
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">2</span>
+                            <div class="step-content">
+                                <strong>ResztaM[i][j]</strong> - liczba monet nominału j dla kwoty i
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">3</span>
+                            <div class="step-content">
+                                Dla każdej kwoty sprawdzamy wszystkie możliwe nominały
+                            </div>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <code>if (IleM[i-NOMINAL] + 1 < IleM[i])</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Implementation -->
+        <div class="slide" data-slide="3">
+            <div class="slide-content">
+                <h2 class="slide-title">Implementacja - Kod C++</h2>
+                <div class="content-box">
+                    <div class="code-container">
+                        <pre><code>const int KWOTA = 4;
+const int N = 4;
+int NOMINALYT[N] = {1, 2, 5, 10};
+
+int IleMonet(int Reszta[]) {
+    int IleM[KWOTA+1];
+    int ResztaM[KWOTA+1][N];
+    
+    // Inicjalizacja
+    for (int i = 0; i <= KWOTA; i++) {
+        IleM[i] = KWOTA + 1;
+        for (int j = 0; j < N; j++) {
+            ResztaM[i][j] = 0;
+        }
+    }
+    IleM[0] = 0;
+    
+    // Algorytm główny
+    for (int i = 1; i <= KWOTA; i++) {
+        for (int j = 0; j < N; j++) {
+            if (NOMINALYT[j] <= i) {
+                if (IleM[i-NOMINALYT[j]] + 1 < IleM[i]) {
+                    IleM[i] = IleM[i-NOMINALYT[j]] + 1;
+                    // Kopiowanie rozwiązania
+                    for (int k = 0; k < N; k++) {
+                        ResztaM[i][k] = ResztaM[i-NOMINALYT[j]][k];
+                    }
+                    ResztaM[i][j]++;
+                }
+            }
+        }
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Example -->
+        <div class="slide" data-slide="4">
+            <div class="slide-content">
+                <h2 class="slide-title">Przykład Działania</h2>
+                <div class="content-box">
+                    <p>Dla kwoty <strong>4 gr</strong> z nominałami <span class="nominals">[1, 2, 5, 10]</span>:</p>
+                    <div class="example-table">
+                        <div class="table-row header">
+                            <span>Kwota</span>
+                            <span>Min. monet</span>
+                            <span>Rozwiązanie</span>
+                        </div>
+                        <div class="table-row">
+                            <span>0</span>
+                            <span class="highlight">0</span>
+                            <span>brak monet</span>
+                        </div>
+                        <div class="table-row">
+                            <span>1</span>
+                            <span class="highlight">1</span>
+                            <span>1×1gr</span>
+                        </div>
+                        <div class="table-row">
+                            <span>2</span>
+                            <span class="highlight">1</span>
+                            <span>1×2gr</span>
+                        </div>
+                        <div class="table-row">
+                            <span>3</span>
+                            <span class="highlight">2</span>
+                            <span>1×2gr + 1×1gr</span>
+                        </div>
+                        <div class="table-row result">
+                            <span>4</span>
+                            <span class="highlight">2</span>
+                            <span>2×2gr</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Complexity -->
+        <div class="slide" data-slide="5">
+            <div class="slide-content">
+                <h2 class="slide-title">Analiza Złożoności</h2>
+                <div class="content-box">
+                    <div class="complexity-grid">
+                        <div class="complexity-item">
+                            <h4>⏱️ Złożoność Czasowa</h4>
+                            <div class="complexity-value">O(KWOTA × N)</div>
+                            <p>Gdzie N to liczba różnych nominałów</p>
+                        </div>
+                        <div class="complexity-item">
+                            <h4>💾 Złożoność Pamięciowa</h4>
+                            <div class="complexity-value">O(KWOTA × N)</div>
+                            <p>Potrzebujemy tablic IleM i ResztaM</p>
+                        </div>
+                    </div>
+                    <div class="optimization-note">
+                        <span class="icon">🎯</span>
+                        <p><strong>Algorytm jest optymalny</strong> dla tego problemu - zawsze znajduje najlepsze rozwiązanie</p>
+                    </div>
+                    <div class="parameters">
+                        <p><strong>Parametry:</strong></p>
+                        <ul>
+                            <li><strong>KWOTA</strong> - wydawana kwota</li>
+                            <li><strong>N</strong> - liczba różnych nominałów monet</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Applications -->
+        <div class="slide" data-slide="6">
+            <div class="slide-content">
+                <h2 class="slide-title">Zastosowania</h2>
+                <div class="content-box">
+                    <div class="applications-grid">
+                        <div class="application-item">
+                            <div class="app-icon">🏪</div>
+                            <h4>Systemy kasowe w sklepach</h4>
+                            <p>Automatyczne wydawanie reszty przy płatnościach gotówkowych</p>
+                        </div>
+                        <div class="application-item">
+                            <div class="app-icon">🎰</div>
+                            <h4>Automaty sprzedające</h4>
+                            <p>Optymalne wydawanie reszty z ograniczoną liczbą monet</p>
+                        </div>
+                        <div class="application-item">
+                            <div class="app-icon">🏦</div>
+                            <h4>Systemy bankowe</h4>
+                            <p>Zarządzanie gotówką w bankomatach i oddziałach</p>
+                        </div>
+                        <div class="application-item">
+                            <div class="app-icon">⚡</div>
+                            <h4>Optymalizacja zasobów</h4>
+                            <p>Wszelkie problemy minimalizacji z ograniczeniami</p>
+                        </div>
+                    </div>
+                    <div class="conclusion">
+                        <h4>💼 Obszary zastosowań:</h4>
+                        <p>Algorytm programowania dynamicznego jest kluczowy w wielu problemach optymalizacyjnych, gdzie musimy znaleźć najlepsze rozwiązanie spełniające określone warunki.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+		<div class="slide" data-slide="7">
+  <div class="slide-content">
+    <h1 class="slide-title">Źródła</h1>
+    <ul>
+      <li>OpenAI</li>
+      <li>Gemini4</li>
+    </ul>
+  </div>
+</div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button id="prevBtn" class="nav-btn" disabled>← Poprzedni</button>
+            <div class="slide-counter">
+                <span id="currentSlide">1</span> / <span id="totalSlides">7</span>
+            </div>
+            <button id="nextBtn" class="nav-btn">Następny →</button>
+        </div>
+
+        <!-- Slide indicators -->
+        <div class="slide-indicators">
+            <div class="indicator active" data-slide="0"></div>
+            <div class="indicator" data-slide="1"></div>
+            <div class="indicator" data-slide="2"></div>
+            <div class="indicator" data-slide="3"></div>
+            <div class="indicator" data-slide="4"></div>
+            <div class="indicator" data-slide="5"></div>
+            <div class="indicator" data-slide="6"></div>
+		<span class="indicator"></span>        
+</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
